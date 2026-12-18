@@ -215,6 +215,112 @@ int CRT(int k, int a[N], int r[N]) {
  *     ax+by=k有正整数解，当且仅当且gcd(a,b)|k
  *   2. ax+by=1有正整数解，当且仅当且a,b互素
  */
+/**
+ * @brief 阶
+ * @def 这里用d_m(a)表示阶
+ * @note
+ *   1. 若(a,m)=1，则a^0,a^1,...a^(d-1)两两不互余
+ *   2. 若(a,m)=1，则a^n=1(mod m)当且仅当d_m(a)|n
+ *   3. 若(a,m)=1，则d(a^k)=d(a)/(d(a),k)
+ *   4. phi(m)是所有d(a)(gcd(a,m)=1)的一个公倍数
+ *   5. 若(a,m)=1,(b,m)=1，则
+ *      [d(a),d(b)]/(d(a),d(b)) | d(ab) | [d(a),d(b)]
+ *   6. 若(a,m)=1,(b,m)=1，则
+ *      d(ab)=d(a)d(b) 当且仅当 d(a)与d(b)互质
+ *   7. 若(a,m)=1,(b,m)=1，则
+ *      总是存在c，(c,m)=1，d(c)=[d(a),d(b)]
+ */
+/**
+ * @brief 原根
+ * @note
+ *   1. 定义: 原根的阶等于phi(m)，因此原根g的幂可以走遍m的既约剩余类
+ *            对应的是循环群的生成元
+ *   2. 原根存在定理:
+ *      m = 1,2,4,p^k,2p^k(这里p是奇素数,k>=1)
+ *   3. 原根判定定理:
+ *        对于m>=3和(g,m)=1
+ *        g是原根 当且仅当 phi(m)的每个素因数p都有g^(phi(m)/p) != 1(mod m)
+ *   4. 若m有原根
+ *         模m的d阶元素存在 当且仅当 d|phi(m)
+ *         此时模m的d阶元素恰好有phi(d)个
+ *   5. 原根个数:
+ *        特殊地，d=phi(m)时为原根，模m的原根个数为phi(phi(m))
+ */
+// 是否存在原根
+bool has_primitive_root(int MOD) {
+    if (MOD == 1 || MOD == 2 || MOD == 4) {
+        return true;
+    }
+    if (MOD % 2 == 0) {
+        MOD /= 2;
+    }
+    if (MOD % 2 == 0) {
+        return false;
+    }
+    for (int p = 3; p * p <= MOD; p += 2) {
+        if (MOD % p == 0) {
+            while (MOD % p == 0) {
+                MOD /= p;
+            }
+            return MOD == 1;
+        }
+    }
+    return true;
+}
+// 最小原根
+int min_primitive_root(int MOD) {
+    if (!has_primitive_root(MOD)) {
+        return -1;
+    }
+    if (MOD == 1 || MOD == 2) {
+        return 1;
+    }
+
+    int phi_m       = phi(MOD);
+    vector<int> fac = get_prime_factors(phi_m);
+    for (int g = 2; g < MOD; ++g) {
+        if (gcd(g, MOD) != 1)
+            continue;
+        bool ok = true;
+        for (int p : fac) {
+            if (qpow(g, phi_m / p, MOD) == 1) {
+                ok = false;
+                break;
+            }
+        }
+        if (ok) {
+            return g;
+        }
+    }
+    return -1;
+}
+
+/**
+ * @brief Carmichael函数
+ * @def lambda(m)
+ * @note
+ *   1. 定义:
+ *      a. 能够使a^n=1(mod m)对于所有与m互质的a都成立的最小正整数n
+ *      b. 对于所有与m互质的a，lamda(m)=lcm{d_m(a)}
+ *         应用性质可知lamda(m)=max{d_m(a)}
+ *   2. 递推公式：
+ *      - 对于a和b，有lamdba(ab)=lcm(lamdba(a),lamdba(b))
+ *      - 对于m=2^e，有
+ *        lamdba(2)=1, lamdba(4)=2, lamdba(2^e)=2^(e-2)(e>=3)
+ *      - 对于m=p^e,p为奇素数，有
+ *        lamdba(p^e)=p^(e-1)*(p-1)
+ *    3. m的原根存在，当且仅当lamdba(m)=phi(m)
+ *       此时，m只能为1,2,4,p^e,2p^e，p为奇素数
+ *    4. Carmichael数
+ *       - 定义:
+ *         对于合数n，如果对于所有与n互素的a有a^(n-1)=1(mod n)
+ *         则n为Carmichael数
+ *       - Korselt判别法:
+ *         合数n是Carmichael数 当且仅当
+ *         n无平方因子项且对n的任意素因子有(p-1)|(n-1)
+ *       - 必要条件:
+ *         Carmichael数是奇数，没有平方因子，且至少有三个不同素因子
+ */
 
 signed main() {
     ios::sync_with_stdio(false);
