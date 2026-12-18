@@ -23,7 +23,13 @@ const int N = 1e5 + 10;
 /**
  * @note 只有满足结合律和差分性质的运算才可使用
  * @note 支持单点修改和区间查询
- * @note i父亲: i+lowbit(i)
+ * @note
+ *   1. fa[i]=i+lowbit(i)
+ *   2. c[u]真包含于c[fa[u]]
+ *   3. c[u]要么包含或被包含于c[v]，要么二者不相交
+ *   4. lowbit(fa[i])>lowbit(i)
+ *   5. height[i]=log2(lowbit(i))
+ *
  */
 int lowbit(int x) {
     return x & (-x);
@@ -64,6 +70,24 @@ struct BIT {
         return presum(right) - presum(left - 1);
     }
 };
+
+/**
+ * @brief 查询第k小
+ */
+int kth(int k) {
+    int x = 0;
+    for (int i = log2(n); i >= 0; --i) {
+        int next = x + (1 << i);
+        if (next <= n && c[next] < k) {
+            x = next;
+            k -= c[next];
+        }
+    }
+    return x + 1;
+}
+/**
+ * @brief 逆序对数(见排序章节)
+ */
 
 signed main() {
     ios::sync_with_stdio(false);
