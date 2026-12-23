@@ -42,7 +42,7 @@ void prework() {
         f[i][0] = a[i];
     }
     for (int j = 1; j < LOGN; ++j) {
-        for (int i = 1; i + (1 << j) < n; ++i) {
+        for (int i = 1; i + (1 << j) - 1 <= n; ++i) {
             f[i][j] = max(f[i][j - 1], f[i + (1 << (j - 1))][j - 1]);
         }
     }
