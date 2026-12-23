@@ -48,36 +48,16 @@ bool find_edge(int u, int v) {
 
 
 /**
- * @brief 树的直径
- * @details 树形dp
- * @param d[x]: 以x节点为根节点，向下延申可形成的最长距离
- * @param ans: 经过x节点形成的最长直径
- */
-int d[N];
-int ans;
-void dp(int u, int fa) {
-    for (int i = head[u]; ~i; i = edge[i].next) {
-        int v = edge[i].to;
-        int w = edge[i].weight;
-
-        if (v == fa) {
-            continue;
-        }
-        dp(v, u);
-
-        // 这里的d[u]为1-(i-1)内的最大向下距离
-        ans  = max(ans, d[u] + d[v] + w);
-        d[u] = max(d[u], d[v] + w);
-    }
-}
-
-
-/**
  * @brief LCA
  * @details 树上倍增
  * @details 预处理O(nlogn)，询问O(logn)
  * @param f[x][k]:表示x的2^k辈祖先
  * @param d[x]:表示x深度
+ * @note LCA的几种写法：
+ *   1. 树上倍增: nlogn + logn
+ *   2. 欧拉序+线段树: n + logn(寻找区间欧拉序min者)
+ *   3. 欧拉序+ST表: nlogn + 1(寻找区间欧拉序min者)
+ *   4. 重链剖分: n + logn
  */
 
 int f[N][LOGN];
