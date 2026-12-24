@@ -39,7 +39,7 @@ void add_edge(int u, int v) {
     __add_edge(v, u);
 }
 /**
- * @brief 子树权值最大值
+ * @brief dfs序——子树权值最大值
  * @note
  *   1. 全树最大权值节点r很重要，每个节点朝向节点r的子树最大值是r的权值
  *   2. 若无update操作，则以r为根最合适

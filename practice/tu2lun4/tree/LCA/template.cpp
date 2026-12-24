@@ -114,6 +114,69 @@ int lca(int x, int y) {
     return f[x][0];
 }
 
+/**
+ * @brief Å·À­Ðò¡ª¡ªLCA
+ * @details Å·À­Ðò + ST±í
+ * @details O(nlogn) + O(1)
+ */
+vector<int> euler_list;
+int first_pos[N];
+int depth[N];
+void euler_dfs(int u, int fa) {
+    euler_list.push_back(u);
+    first_pos[u] = euler_list.size() - 1;
+    for (int i = head[u]; ~i; i = edge[i].next) {
+        int v = edge[i].to;
+        if (v == fa) {
+            continue;
+        }
+        depth[v] = depth[u] + 1;
+        euler_dfs(v, u);
+        euler_list.push_back(u);
+    }
+}
+const int LOGN = 20;
+const int N2   = 2 * N;
+int LOG2[N2];
+int f[N2][LOGN];
+
+void prework(int root) {
+    euler_dfs(root, -1);
+
+    for (int i = 2; i < N2; ++i) {
+        LOG2[i] = LOG2[i / 2] + 1;
+    }
+    for (int i = 0; i < euler_list.size(); ++i) {
+        f[i][0] = i;
+    }
+    for (int k = 1; k < LOGN; ++k) {
+        for (int i = 0; i + (1 << k) <= euler_list.size(); ++i) {
+            int x = f[i][k - 1];
+            int y = f[i + (1 << (k - 1))][k - 1];
+            if (depth[euler_list[x]] <= depth[euler_list[y]]) {
+                f[i][k] = x;
+            }
+            else {
+                f[i][k] = y;
+            }
+        }
+    }
+}
+int lca(int u, int v) {
+    int l = first_pos[u];
+    int r = first_pos[v];
+    if (l > r) {
+        swap(l, r);
+    }
+    int len = r - l + 1;
+    int k   = LOG2[len];
+    int x   = f[l][k];
+    int y   = f[r - (1 << k) + 1][k];
+    if (depth[euler_list[x]] <= depth[euler_list[y]]) {
+        return euler_list[x];
+    }
+    return euler_list[y];
+}
 signed main() {
     ios::sync_with_stdio(false);
     cin.tie(0);
